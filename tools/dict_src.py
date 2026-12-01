@@ -86,6 +86,9 @@ D = [
 ("공연을 고르면 끝나는 시각에 맞춰 붐비는 시간과 나서기 좋은 시각을 알려 드려요.", "Choose a show to see crowd times and the best time to leave.", "公演を選ぶと、終演時刻に合わせて混雑する時間と出発に良い時刻をお知らせします。", "选择演出后，根据散场时间告诉您拥挤时段和最佳离开时间。"),
 # --- 이동 방법 ---
 ("이동 방법", "How you travel", "移動方法", "出行方式"),
+("공연을 먼저 골라 주세요.", "Choose a show first.", "まず公演を選んでください。", "请先选择演出。"),
+("{n}년 공연일 {n}일 입출차 기록 기준이에요.", "Based on parking entry/exit records from {n2} show days in {n1}.", "{n1}年の公演日{n2}日分の入出庫記録に基づきます。", "基于{n1}年{n2}个演出日的停车出入记录。"),
+("제보는 {n}일 뒤 사라져요.", "Reports disappear after {n} days.", "情報は{n}日後に消えます。", "提报{n}天后消失。"),
 ("이동 방법 (나중에 바꿀 수 있어요)", "How you travel (you can change this later)", "移動方法（後で変更できます）", "出行方式（之后可以更改）"),
 ("교통수단", "Transport", "交通手段", "交通方式"),
 ("지하철", "Subway", "地下鉄", "地铁"),

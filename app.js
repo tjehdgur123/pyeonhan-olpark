@@ -276,7 +276,7 @@ function renderTrip() {
     [s.durSrc === 'official' ? '끝나는 시각' : '끝나는 시각(추정)', hm(T.end), ''],
     ['혼잡 피해 나서기', hm(T.leave) + ' 이후', 'hi']
   ].map(([a,b,c]) => `<div class="${c}"><small>${a}</small><b>${b}</b></div>`).join('')
-  : `<div style="grid-column:1/-1"><small>공연을 고르면 도착·출발 권장 시각을 계산해 드려요.</small></div>`;
+  : `<div style="grid-column:1/-1"><small>공연을 먼저 골라 주세요.</small></div>`;
 }
 function timesFor() {
   const s = curShow(), v = venue(); if (!s) return {};
@@ -564,7 +564,7 @@ function renderRoute() {
     h += row(`<span class="exit">${best.e.no}</span>`, `${best.e.no}번 출구 엘리베이터로 지상`, esc(S.ground).slice(0, 40), S.warn ? chip('warnc', '주의') : '', `<p>${esc(S.ground)}</p>${S.warn ? `<div class="note warn">${I.warn}<span>${esc(S.warn)}</span></div>` : ''}`, 'y');
     const dirs = best.p.real ? directions(best.p.pts, v, `${best.s.name} ${best.e.no}번 출구`) : [];
     h += row(I.walk, `계단 없는 길 ${mins(best.p.m)}분`, `${Math.round(best.p.m)}m · ${m.label} 기준`, '',
-      `${dirs.length ? `<ol class="turns">${dirs.map(t => `<li>${t}</li>`).join('')}</ol><p class="meta">OpenStreetMap 보행로 기준 추정이에요. 현장 안내판을 함께 확인하세요.</p>` : `<p>약 ${Math.round(best.p.m)}m 추정 (직선거리 기반)</p>`}${best.p.steps ? `<div class="note warn">${I.warn}<span>계단 없는 길을 찾지 못해 일부 구간에 계단이 있을 수 있어요.</span></div>` : ''}`, '', dirs.length ? `<button class="go xbtn" data-follow>${I.map}<span>따라가기</span></button>` : '');
+      `${dirs.length ? `<ol class="turns">${dirs.map(t => `<li>${t}</li>`).join('')}</ol>` : `<p>약 ${Math.round(best.p.m)}m 추정 (직선거리 기반)</p>`}${best.p.steps ? `<div class="note warn">${I.warn}<span>계단 없는 길을 찾지 못해 일부 구간에 계단이 있을 수 있어요.</span></div>` : ''}`, '', dirs.length ? `<button class="go xbtn" data-follow>${I.map}<span>따라가기</span></button>` : '');
   } else {
     const ps = D.pstats.full_days_by_lot, lot = v.parking || '가까운 공연장 주차장', lots = (v.parking || '').match(/P\d+[AB]?/g) || [], lp = live.parking;
     h += parkRow(lp);
@@ -624,7 +624,7 @@ function lastTrainHTML(T, v) {
   ${main.miss.map(m => `<div class="note warn">${I.info}<span>혼잡을 피해 ${hm(T.leave)}까지 기다리면 <b>${nm(m)} 막차(${hm(m.r.at)})</b>를 놓칠 수 있어요. ${m.by < T.end ? `공연이 끝나기 전(${hm(m.by)})에 나서야 탈 수 있어요. 이 방향이면 장애인콜택시나 아래 다른 노선을 미리 생각해 두세요.` : `이 방향이면 <b>${hm(m.by)}</b> 전에 공연장을 나서세요.`}</span></div>`).join('')}
   ${main.html}
   ${others.length ? `<details><summary>다른 역·노선 막차 보기</summary>${others.map(o => o.html).join('')}</details>` : ''}
-  <p class="meta">표의 '가는 곳'까지 가거나 그 전에 내리면 그 열차를 탈 수 있어요. 나설 시각은 걷는 시간에 엘리베이터·개찰구 여유 10분을 더해 계산했어요. 서울교통공사 시간표(${D.lastTrain.asof} 기준)이며, 음력 명절·대체공휴일은 역에 확인하세요.</p></div>`;
+  <p class="meta">표의 '가는 곳'까지 가거나 그 전에 내리면 그 열차를 탈 수 있어요.</p></div>`;
 }
 // ---------- 집(출발역)까지 막차: 국토교통부(TAGO) 역별 시간표로 환승역마다 거꾸로 계산 ----------
 const XFER_MIN = 10;   // 갈아타기: 엘리베이터로 승강장을 옮기는 시간
@@ -694,7 +694,7 @@ function chainRow(T, v, x, full) {
   const warn = C2.early ? `<div class="note warn">${I.warn}<span>공연이 끝나기 전, <b>${hm(C2.by)}</b>에 나서야 이 막차를 탈 수 있어요. 끝까지 보려면 장애인콜택시(1588-4388)를 미리 생각해 두세요.</span></div>`
     : C2.miss ? `<div class="note warn">${I.warn}<span>혼잡을 피해 ${hm(T.leave)}까지 기다리면 이 막차를 놓쳐요. <b>${hm(C2.by)}</b> 전에 나서세요.</span></div>` : '';
   return row(I.train, `${to} ${hm(C2.arrive)} 도착 막차`, `${hm(C2.by)}까지 공연장에서 나서기`, C2.early || C2.miss ? chip('bad', '놓칠 수 있음') : chip('ok', '여유'),
-    `${warn}<p>공연장에서 <b>${hm(C2.by)}</b>까지 나서면 ${to}에 <b>${hm(C2.arrive)}</b>쯤 도착해요.</p><ol class="chain">${steps}</ol><p class="meta">갈아타는 시간은 엘리베이터 이동을 생각해 ${XFER_MIN}분 넘게 잡았고, 공연장에서 역 승강장까지는 걷는 시간에 10분을 더했어요. 국토교통부(TAGO) 역별 시간표 기준이라 실제 운행과 조금 다를 수 있어요.</p>` + tail);
+    `${warn}<p>공연장에서 <b>${hm(C2.by)}</b>까지 나서면 ${to}에 <b>${hm(C2.arrive)}</b>쯤 도착해요.</p><ol class="chain">${steps}</ol><p class="meta">국토교통부(TAGO) 역별 시간표 기준이라 실제 운행과 조금 다를 수 있어요.</p>` + tail);
 }
 
 // 출발역 방향 막차: 도착 노선을 거꾸로 타고 환승역(없으면 출발역)까지 가는 열차 중 가장 늦은 것
@@ -793,7 +793,7 @@ function renderAfter() {
   }).join('')}</div>
   <div class="legend"><span><i style="background:#d9480f"></i>가장 붐빌 때의 절반 이상</span><span><i style="background:var(--blue)"></i>공연일 10분 출차(대)</span><span><i style="background:var(--ink);opacity:.55;width:3px"></i>공연 없는 날 같은 시각</span></div>
   ${(() => { const s = curShow(); return s && s.durSrc !== 'official' ? `<p class="meta">끝나는 시각은 ${s.durSrc === 'past' ? '같은 출연자의 지난 공연 소요시간' : '이 공연장 공연들의 보통 소요시간'}(${s.dur}분)으로 추정했어요(공연정보 API).</p>` : ''; })()}
-  <p class="meta">2025년 올림픽공원 주차장 입출차 약 240만 건 중 관객 8천 명 이상 공연일 77일을 분석했어요. 출차가 몰리기 시작한 시점을 공연 종료로 맞추고, 날마다 값의 가운데 값(중앙값)을 보여 줘요.</p></details>`;
+  <p class="meta">2025년 공연일 77일 입출차 기록 기준이에요.</p></details>`;
   $('#pane-after').innerHTML = h;
   markSpeaking();
 }
@@ -903,7 +903,7 @@ function drawMap() {
   const dirs = mx && mx.p.real ? directions(mx.p.pts, v, `${mx.s.name} ${mx.e.no}번 출구`) : [];
   $('#mapsay').hidden = !SPEECH || !dirs.length;
   $('#mapdesc').innerHTML = dirs.length ? `<details class="alt"><summary>지도 내용 글로 보기</summary><ol class="turns">${dirs.map(t => `<li>${t}</li>`).join('')}</ol></details>` : '';
-  $('#mapnote').textContent = !has ? '공연을 고르면 엘리베이터 출구에서 공연장까지 계단 없는 길을 그려 드려요. 노란 숫자: 엘리베이터 출구, 노란 i: 휠체어 대여.' : mx ? `파란 선: ${mx.s.name} ${mx.e.no}번 출구에서 계단을 피한 길. 출구 번호를 누르면 그 출구 경로로 바뀌고, 한 번 더 누르면 꺼져요.` : '출구 번호를 누르면 그 출구에서 가는 길을 보여 줘요. 아이콘을 누르면 이름이 나와요.';
+  $('#mapnote').textContent = !has ? '노란 숫자: 엘리베이터 출구, 노란 i: 휠체어 대여.' : mx ? `파란 선: ${mx.s.name} ${mx.e.no}번 출구에서 계단을 피한 길.` : '출구 번호를 누르면 그 출구에서 가는 길을 보여 줘요.';
   syncLayerBtns();
 }
 function fit(list, tight) {
@@ -961,17 +961,16 @@ function renderStart() {
   const quick = shows.slice(0, 3);
   $('#trip').innerHTML = `
     <h2 style="margin:0 0 4px">어떤 공연에 가세요?</h2>
-    <p class="meta" style="margin:0">공연을 고르면 엘리베이터 있는 출구, 계단 없는 길, 휠체어 대여, 공연 뒤 혼잡 시간까지 알려 드려요.</p>
     <button class="pick" id="openSheet">${I.cal} 공연 선택</button>
     ${quick.length ? `<p class="qlabel">곧 열리는 공연</p><div class="showlist">${quick.map(s => showBtn(s, shows.indexOf(s))).join('')}</div>` : ''}
-    <p class="qlabel">이동 방법 (나중에 바꿀 수 있어요)</p>
+    <p class="qlabel">이동 방법</p>
     <div class="seg" role="group" aria-label="이동 방법">${MODES.map(m => `<button data-mode="${m.id}" aria-pressed="${st.mode === m.id}">${m.icon}${m.label}</button>`).join('')}</div>
     <div class="seg" role="group" aria-label="교통수단">${WAYS.map(w => `<button data-way="${w.id}" aria-pressed="${st.way === w.id}">${w.icon}${w.label}</button>`).join('')}</div>
     ${installHTML()}`;
   $('#times').hidden = true;
   const ph = t => `<div class="empty">${I.info}<p>${t}</p><button class="pick" data-open>${I.cal} 공연 선택</button></div>`;
-  $('#pane-route').innerHTML = ph('공연을 먼저 고르면 가는 길을 단계별로 안내해 드려요.');
-  $('#pane-after').innerHTML = ph('공연을 고르면 끝나는 시각에 맞춰 붐비는 시간과 나서기 좋은 시각을 알려 드려요.');
+  $('#pane-route').innerHTML = ph('공연을 먼저 골라 주세요.');
+  $('#pane-after').innerHTML = ph('공연을 먼저 골라 주세요.');
 }
 const showBtn = (s, i) => `<button class="show" data-i="${i}" aria-pressed="${s === st.show}"><span class="d"><b>${s.at.getMonth()+1}/${s.at.getDate()}</b><span>${DOW[s.at.getDay()]} ${hm(s.at)}</span></span><span><span class="tt" data-noi18n>${esc(s.title)}</span><br><span class="vv">${esc(D.venues.find(v => v.id === s.venue).name)}</span></span></button>`;
 function renderShows() {
@@ -1014,7 +1013,7 @@ const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 function installHTML() {
   if (standalone()) return '';
   if (installEvt) return `<div class="install"><p>휴대폰에 앱처럼 설치해 두면 공원 안에서 통신이 약해도 길 안내가 열려요.</p><button id="installBtn">설치하기</button></div>`;
-  if (isIOS) return `<div class="install"><p>아이폰은 Safari 아래쪽 <b>공유</b> 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 설치돼요. 통신이 약해도 길 안내가 열려요.</p></div>`;
+  if (isIOS) return `<div class="install"><p>아이폰은 Safari 아래쪽 <b>공유</b> 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 설치돼요.</p></div>`;
   return '';
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!venue()) renderStart(); });
@@ -1058,7 +1057,7 @@ function renderReports() {
   const L = [...live.reports].sort((a, b) => (doubted(a) - doubted(b)) || (top ? (score(b) - score(a)) || (b.at - a.at) : (b.at - a.at))).slice(0, 12);
   const sb = (k, t) => `<button data-rsort="${k}" aria-pressed="${rsort === k}">${t}</button>`;
   box.innerHTML = `<h3>최근 30일 현장 제보 <small>${live.reports.length}건</small></h3>` + (live.reports.length ? `<div class="rsort" role="group" aria-label="제보 정렬">${sb('new', '최신순')}${sb('top', '추천순')}</div>` : '') + (L.length ? `<ul class="rlist">${L.map(r => `<li class="${doubted(r) ? 'doubt' : ''}"><span class="rk ${r.kind === 'good' ? 'g' : ''}">${esc(RK[r.kind])}</span>${doubted(r) ? ' <span class="dtag">확인이 엇갈려요</span>' : ''} <span class="meta">${ago(r.at)}${v ? ` · ${esc(v.name)}에서 약 ${r10(dist(r.ll, vll(v)))}m` : ''}</span>${r.text ? `<p>${esc(r.text)}</p>` : ''}<div class="rb"><button data-vote="ok" data-id="${r.id}" aria-pressed="${myVote(r.id) === 'ok'}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4V10h3zM7 10l4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 21H7"/></svg> 저도 봤어요 <b>${r.ok || 0}</b><span class="sr">명</span></button><button data-vote="flag" data-id="${r.id}" aria-pressed="${myVote(r.id) === 'flag'}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path transform="rotate(180 12 12)" d="M7 10v11H4V10h3zM7 10l4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 21H7"/></svg> 지금은 아니에요 <b>${r.flag || 0}</b><span class="sr">명</span></button></div></li>`).join('')}</ul>` : '<p class="meta">아직 제보가 없어요. 다니다 불편한 곳이 있으면 알려 주세요.</p>')
-    + `<p class="meta">제보는 이용자가 남긴 정보라 사실과 다를 수 있어요. 추천순은 '저도 봤어요'가 많은 제보가 위에 나와요. '지금은 아니에요'가 더 많으면 어느 순서든 맨 아래로 내려가요. '지금은 아니에요'가 3명 이상이면서 더 많으면 숨겨지고, 모든 제보는 30일 뒤 사라져요. 누른 버튼을 한 번 더 누르면 취소돼요.</p>`;
+    + `<p class="meta">제보는 이용자가 남긴 정보라 사실과 다를 수 있어요. 제보는 30일 뒤 사라져요.</p>`;
 }
 let pick = false;
 function setPick(on) {
